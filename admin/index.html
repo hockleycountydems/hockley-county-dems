@@ -1049,6 +1049,58 @@ try {
   btn.disabled = false;
 }
 }
+
+     async function saveAllChanges() {
+      const btn = document.getElementById('save-all-btn');
+      const originalText = btn ? btn.innerHTML : '💾 Save & Publish Live';
+
+      if (btn) {
+        btn.disabled = true;
+        btn.innerHTML = '⏳ Saving & Publishing...';
+      }
+
+      try {
+        bannerData = {
+          ...(bannerData || {}),
+          active: document.getElementById('banner-active').checked,
+          text: document.getElementById('banner-text').value.trim(),
+          button_text: document.getElementById('banner-btn-text').value.trim(),
+          link: document.getElementById('banner-link').value.trim(),
+          bg_color: document.getElementById('banner-color').value
+        };
+
+        const bannerRes = await ghPut(
+          'data/announcements.json',
+          bannerData,
+          bannerSha || '',
+          'Update announcement banner from dashboard'
+        );
+
+        if (bannerRes && bannerRes.content && bannerRes.content.sha) {
+          bannerSha = bannerRes.content.sha;
+        } else {
+          const freshBanner = await ghGet('data/announcements.json');
+          bannerSha = freshBanner.sha;
+        }
+
+        const toast = document.getElementById('toast');
+        if (toast) {
+          toast.textContent = '✅ Changes Saved & Published Live!';
+          toast.style.display = 'block';
+          setTimeout(() => { toast.style.display = 'none'; }, 4000);
+        } else {
+          alert('✅ Changes Saved & Published Live!');
+        }
+      } catch (err) {
+        console.error('Save failed:', err);
+        alert('Error saving changes: ' + err.message);
+      } finally {
+        if (btn) {
+          btn.disabled = false;
+          btn.innerHTML = originalText;
+        }
+      }
+    } 
 </script>
 </body>
 </html>
