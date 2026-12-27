@@ -1072,7 +1072,7 @@ try {
         const bannerRes = await ghPut(
           'data/announcements.json',
           bannerData,
-          bannerSha || '',
+          bannerSha || undefined,
           'Update announcement banner from dashboard'
         );
 
