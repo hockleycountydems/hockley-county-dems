@@ -603,6 +603,15 @@
 
     async function ghPut(path, contentObj, sha, message) {
       const contentStr = btoa(unescape(encodeURIComponent(JSON.stringify(contentObj, null, 2))));
+      const payload = {
+        message: message,
+        content: contentStr,
+        branch: BRANCH
+      };
+      if (sha) {
+        payload.sha = sha;
+      }
+
       const res = await fetch('https://api.github.com/repos/' + OWNER + '/' + REPO + '/contents/' + path, {
         method: 'PUT',
         headers: {
@@ -610,12 +619,7 @@
           'Accept': 'application/vnd.github.v3+json',
           'Content-Type': 'application/json'
         },
-        body: JSON.stringify({
-          message: message,
-          content: contentStr,
-          sha: sha,
-          branch: BRANCH
-        })
+        body: JSON.stringify(payload)
       });
       if (!res.ok) {
         const err = await res.text();
